@@ -1,0 +1,12 @@
+JSON
+
+{
+  "name": "Football Club Manager",
+  "short_name": "FC Manager",
+  "description": "Gerencie seu próprio clube de futebol.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101820",
+  "theme_color": "#087b43",
+  "orientation": "portrait",
+  "icons": []
