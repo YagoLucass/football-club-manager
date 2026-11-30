@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Club Manager</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:white;font-family:Arial,sans-serif}
+header{background:#087b43;padding:20px;text-align:center}
+main{padding:16px;max-width:700px;margin:auto}
+.card{background:#202d38;padding:16px;border-radius:12px;margin:12px 0}
+h2{color:#42d88a}
+button{background:#0caa60;color:white;border:0;padding:12px;border-radius:8px;margin:5px;font-weight:bold}
+button:active{background:#087b43}
+.stat{display:inline-block;margin:8px 12px 8px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>⚽ FOOTBALL CLUB MANAGER</h1>
+<p>Construa seu próprio gigante do futebol!</p>
+</header>
+<main>
+<div class="card">
+<h2 id="club">Seu Clube FC</h2>
+<div class="stat">💰 Caixa: R$ <span id="money">5000000</span></div>
+<div class="stat">⭐ Reputação: <span id="rep">20</span></div>
+<div class="stat">📅 Temporada: <span id="day">1</span></div>
+</div>
+<div class="card">
+<h2>🏟️ Seu estádio</h2>
+<p>Capacidade: 15.000 torcedores</p>
+<p>Torcida: <span id="fans">5000</span></p>
+<button onclick="stadium()">Ampliar estádio (R$ 500 mil)</button>
+</div>
+<div class="card">
+<h2>👥 Elenco</h2>
+<div id="players"></div>
+</div>
+<div class="card">
+<h2>📋 Gerenciamento</h2>
+<button onclick="train()">Treinar equipe</button>
+<button onclick="sign()">Contratar jogador</button>
+<button onclick="match()">Jogar partida</button>
+<button onclick="save()">Salvar jogo</button>
+</div>
+<div class="card">
+<h2>📢 Notícias do clube</h2>
+<p id="news">Sua jornada começa agora!</p>
+</div>
+</main>
+<script>
+let money=5000000,rep=20,day=1,fans=5000;
+let players=[
+{name:"Goleiro",pos:"GOL",skill:65},
+{name:"Defensor",pos:"ZAG",skill:63},
+{name:"Lateral",pos:"LAT",skill:62},
+{name:"Meio-campo",pos:"MEI",skill:67},
+{name:"Atacante",pos:"ATA",skill:70}
+];
+function render(){
+document.getElementById("money").textContent=money.toLocaleString("pt-BR");
+document.getElementById("rep").textContent=rep;
+document.getElementById("day").textContent=day;
+document.getElementById("fans").textContent=fans.toLocaleString("pt-BR");
+document.getElementById("players").innerHTML=players.map(p=>
+`<p>⚽ ${p.name} (${p.pos}) - Força ${p.skill}</p>`).join("");
+}
+function news(t){document.getElementById("news").textContent=t}
+function train(){
+if(money<50000){news("Dinheiro insuficiente!");return}
+money-=50000;
+players.forEach(p=>p.skill+=1);
+news("Treinamento concluído! Seu elenco evoluiu.");
+render();
+}
+function sign(){
+if(money<300000){news("Dinheiro insuficiente para contratar!");return}
+money-=300000;
+let names=["Craque","Jovem talento","Artilheiro","Estrela"];
+players.push({name:names[Math.floor(Math.random()*names.length)],pos:"ATA",skill:70+Math.floor(Math.random()*15)});
+news("Novo jogador contratado!");
+render();
+}
+function match(){
+let strength=players.reduce((a,p)=>a+p.skill,0)/players.length;
+let opponent=60+Math.random()*20;
+let goals=Math.floor(Math.random()*4);
+let rival=Math.floor(Math.random()*4);
+day++;
+money+=300000;
+if(strength>opponent){
+rep+=2;fans+=500;
+news("VITÓRIA! Seu time venceu "+goals+" a "+rival+".");
+}else if(strength<opponent){
+rep=Math.max(1,rep-1);
+news("Derrota por "+goals+" a "+rival+". A torcida está insatisfeita.");
+}else{
+news("Empate em "+goals+" a "+rival+".");
+}
+render();
+}
+function stadium(){
+if(money<500000){news("Dinheiro insuficiente!");return}
+money-=500000;
+fans+=2000;
+news("Estádio ampliado! Mais torcedores poderão comparecer.");
+render();
+}
+function save(){
+localStorage.setItem("fcm_save",JSON.stringify({money,rep,day,fans,players}));
+news("Jogo salvo com sucesso!");
+}
+function load(){
+let s=localStorage.getItem("fcm_save");
+if(s){let d=JSON.parse(s);money=d.money;rep=d.rep;day=d.day;fans=d.fans;players=d.players;}
+render();
+}
+load();
+</script>
+</body>
+  </html>
